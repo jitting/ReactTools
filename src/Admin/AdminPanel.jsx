@@ -27,12 +27,10 @@ export default function AdminPanel({ onLogout }) {
   const [notification, setNotification] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
 
-  // Load all bookings from all users
   useEffect(() => {
     loadAllBookings();
   }, []);
 
-  // Apply filters
   useEffect(() => {
     let filtered = allBookings;
 
@@ -50,21 +48,18 @@ export default function AdminPanel({ onLogout }) {
   const loadAllBookings = () => {
     const bookings = [];
 
-    // Get all keys from localStorage
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
 
-      // Only get booking keys (format: bookings_userEmail)
       if (key && key.startsWith("bookings_")) {
         try {
           const userBookings = JSON.parse(localStorage.getItem(key));
           const userEmail = key.replace("bookings_", "");
 
-          // Add user info to each booking
           userBookings.forEach((booking) => {
             bookings.push({
               ...booking,
-              userId: userEmail, // Use email as userId for consistency
+              userId: userEmail,
               userEmail: userEmail,
             });
           });
@@ -74,13 +69,11 @@ export default function AdminPanel({ onLogout }) {
       }
     }
 
-    // Sort by creation date (newest first)
     bookings.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     setAllBookings(bookings);
   };
 
   const handleStatusChange = (bookingId, userId, newStatus) => {
-    // userId is actually the email now
     const key = `bookings_${userId}`;
 
     try {
@@ -92,10 +85,8 @@ export default function AdminPanel({ onLogout }) {
 
       const userBookings = JSON.parse(storedData);
 
-      // Find the booking and update it
       let bookingFound = false;
       const updatedBookings = userBookings.map((b) => {
-        // Convert both IDs to strings for comparison
         if (String(b.id) === String(bookingId)) {
           bookingFound = true;
           return { ...b, status: newStatus };
@@ -108,10 +99,8 @@ export default function AdminPanel({ onLogout }) {
         return;
       }
 
-      // Save back to localStorage
       localStorage.setItem(key, JSON.stringify(updatedBookings));
 
-      // Reload all bookings
       loadAllBookings();
     } catch (error) {
       console.error("Error updating booking status:", error);
@@ -130,7 +119,6 @@ export default function AdminPanel({ onLogout }) {
 
       const userBookings = JSON.parse(storedData);
 
-      // Find the booking and update admin comment
       const updatedBookings = userBookings.map((b) => {
         if (String(b.id) === String(bookingId)) {
           return { ...b, adminComment: adminComment };
@@ -138,10 +126,8 @@ export default function AdminPanel({ onLogout }) {
         return b;
       });
 
-      // Save back to localStorage
       localStorage.setItem(key, JSON.stringify(updatedBookings));
 
-      // Reload all bookings
       loadAllBookings();
     } catch (error) {
       console.error("Error updating admin comment:", error);
@@ -159,7 +145,6 @@ export default function AdminPanel({ onLogout }) {
   const confirmDeleteBooking = () => {
     if (pendingDelete) {
       const { bookingId, userId } = pendingDelete;
-      // userId is actually the email now
       const key = `bookings_${userId}`;
       const userBookings = JSON.parse(localStorage.getItem(key) || "[]");
       const updatedBookings = userBookings.filter((b) => b.id !== bookingId);
@@ -214,11 +199,21 @@ export default function AdminPanel({ onLogout }) {
     };
   };
 
+  const getBuildingStats = () => {
+    const buildingCounts = {};
+    allBookings.forEach((booking) => {
+      const building = booking.building || "Unknown";
+      buildingCounts[building] = (buildingCounts[building] || 0) + 1;
+    });
+    return buildingCounts;
+  };
+
   const stats = getStats();
+  const buildingStats = getBuildingStats();
+  const maxBookings = Math.max(...Object.values(buildingStats), 1);
 
   return (
     <div className="min-h-screen bg-white dark:bg-black">
-      {/* Header */}
       <header className="bg-white dark:bg-black shadow-sm border-b border-gray-200 dark:border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
@@ -248,9 +243,7 @@ export default function AdminPanel({ onLogout }) {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div className="bg-white dark:bg-gray-950 rounded-xl p-6 shadow-sm border-2 border-gray-200 dark:border-gray-800">
             <div className="flex items-center justify-between">
@@ -317,7 +310,41 @@ export default function AdminPanel({ onLogout }) {
           </div>
         </div>
 
-        {/* Filters */}
+        <div className="bg-white dark:bg-gray-950 rounded-xl p-6 shadow-sm border-2 border-gray-200 dark:border-gray-800 mb-6">
+          <div className="flex items-center gap-2 mb-6">
+            <Building2 className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+            <h3 className="text-lg font-medium text-black dark:text-white">
+              Bookings by Building
+            </h3>
+          </div>
+          <div className="space-y-4">
+            {Object.keys(buildingStats).length > 0 ? (
+              Object.entries(buildingStats).map(([building, count]) => (
+                <div key={building} className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                      {building}
+                    </span>
+                    <span className="text-sm font-bold text-cyan-600 dark:text-cyan-400">
+                      {count} {count === 1 ? "booking" : "bookings"}
+                    </span>
+                  </div>
+                  <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-3 overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 rounded-full transition-all duration-500"
+                      style={{ width: `${(count / maxBookings) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-center text-gray-500 dark:text-gray-400 py-8">
+                No bookings data available
+              </p>
+            )}
+          </div>
+        </div>
+
         <div className="bg-white dark:bg-gray-950 rounded-xl p-6 shadow-sm border-2 border-gray-200 dark:border-gray-800 mb-6">
           <div className="flex items-center gap-2 mb-4">
             <Filter className="w-5 h-5 text-gray-600 dark:text-gray-400" />
@@ -358,7 +385,6 @@ export default function AdminPanel({ onLogout }) {
           </div>
         </div>
 
-        {/* Bookings Table */}
         <div className="bg-white dark:bg-gray-950 rounded-xl shadow-sm border-2 border-gray-200 dark:border-gray-800 overflow-hidden">
           <div className="px-6 py-4 border-b-2 border-gray-200 dark:border-gray-800">
             <h2 className="text-xl font-semibold text-black dark:text-white">
@@ -546,7 +572,6 @@ export default function AdminPanel({ onLogout }) {
         </div>
       </main>
 
-      {/* Notification */}
       {notification && (
         <Notification
           message={notification.message}

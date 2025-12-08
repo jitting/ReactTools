@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { X, Calendar, Clock, Building2, Loader2, MessageSquare, Scale, Repeat } from "lucide-react";
+import { X, Calendar, Clock, Building2, Loader2, MessageSquare, Scale, Repeat, XCircle } from "lucide-react";
 
-export default function BookingModal({ isOpen, onClose, onSubmit }) {
+export default function BookingModal({ isOpen, onClose, onSubmit, existingBookings = [] }) {
   const [building, setBuilding] = useState("");
   const [day, setDay] = useState("");
   const [time, setTime] = useState("");
@@ -35,6 +35,16 @@ export default function BookingModal({ isOpen, onClose, onSubmit }) {
     "07:00 PM",
     "08:00 PM",
   ];
+
+  const isSlotBooked = (selectedDay, selectedTime, selectedBuilding) => {
+    if (!selectedBuilding) return false;
+    return existingBookings.some(
+      (booking) =>
+        booking.building === selectedBuilding &&
+        booking.day === selectedDay &&
+        booking.time === selectedTime
+    );
+  };
 
   const handleSubmit = async () => {
     if (!building || !day || !time || !machines) {
@@ -72,7 +82,7 @@ export default function BookingModal({ isOpen, onClose, onSubmit }) {
 
   return (
     <div className="fixed inset-0 backdrop-blur-sm bg-black/60 dark:bg-black/80 flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-      <div className="relative group max-w-md w-full max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-300">
+      <div className="relative group max-w-5xl w-full max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-300">
         {/* Glow effect */}
         <div className="absolute inset-0 bg-cyan-500 dark:bg-cyan-400 rounded-3xl blur-xl opacity-10 group-hover:opacity-20 transition-opacity" />
 
@@ -117,51 +127,75 @@ export default function BookingModal({ isOpen, onClose, onSubmit }) {
               </div>
             </div>
 
-            <div className="group/field">
-              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
                 <div className="p-1 bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 rounded-lg shadow-sm">
                   <Calendar className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
                 </div>
-                Day
+                Select Day & Time
               </label>
-              <div className="relative">
-                <div className="absolute inset-0 bg-cyan-500 dark:bg-cyan-400 rounded-xl opacity-0 group-focus-within/field:opacity-5 blur transition-opacity duration-300" />
-                <select
-                  value={day}
-                  onChange={(e) => setDay(e.target.value)}
-                  className="relative w-full px-4 py-3.5 bg-gray-50/80 dark:bg-gray-900/80 border-2 border-gray-200 dark:border-gray-800 rounded-xl text-gray-800 dark:text-white font-medium focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400 transition-all cursor-pointer"
-                >
-                  <option value="">Select a day</option>
+              <div className="bg-gray-50/80 dark:bg-gray-900/80 border-2 border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden">
+                <div className="grid grid-cols-8 gap-px bg-gray-200 dark:bg-gray-800">
+                  <div className="bg-gray-100 dark:bg-gray-900 p-2"></div>
                   {days.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
+                    <div key={d} className="bg-gray-100 dark:bg-gray-900 p-2 text-center">
+                      <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{d.slice(0, 3)}</span>
+                    </div>
                   ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="group/field">
-              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                <div className="p-1 bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 rounded-lg shadow-sm">
-                  <Clock className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
-                </div>
-                Time
-              </label>
-              <div className="relative">
-                <div className="absolute inset-0 bg-cyan-500 dark:bg-cyan-400 rounded-xl opacity-0 group-focus-within/field:opacity-5 blur transition-opacity duration-300" />
-                <select
-                  value={time}
-                  onChange={(e) => setTime(e.target.value)}
-                  className="relative w-full px-4 py-3.5 bg-gray-50/80 dark:bg-gray-900/80 border-2 border-gray-200 dark:border-gray-800 rounded-xl text-gray-800 dark:text-white font-medium focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400 transition-all cursor-pointer"
-                >
-                  <option value="">Select a time</option>
                   {times.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
+                    <React.Fragment key={t}>
+                      <div className="bg-gray-100 dark:bg-gray-900 p-2 flex items-center justify-center">
+                        <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">{t}</span>
+                      </div>
+                      {days.map((d) => {
+                        const isBooked = isSlotBooked(d, t, building);
+                        return (
+                          <button
+                            key={`${d}-${t}`}
+                            type="button"
+                            onClick={() => {
+                              if (!isBooked) {
+                                setDay(d);
+                                setTime(t);
+                              }
+                            }}
+                            disabled={isBooked}
+                            className={`p-2 transition-all ${
+                              isBooked
+                                ? "bg-rose-100 dark:bg-rose-900/20 cursor-not-allowed opacity-60"
+                                : day === d && time === t
+                                ? "bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 text-white font-bold hover:scale-105"
+                                : "bg-white dark:bg-gray-950 hover:bg-cyan-50 dark:hover:bg-cyan-900/20 text-gray-700 dark:text-gray-300 hover:scale-105"
+                            }`}
+                          >
+                            {isBooked ? (
+                              <XCircle className="w-4 h-4 mx-auto text-rose-500 dark:text-rose-400" strokeWidth={2} />
+                            ) : (
+                              <Clock className="w-4 h-4 mx-auto" strokeWidth={2} />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </React.Fragment>
                   ))}
-                </select>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">
+                {day && time && (
+                  <p className="text-cyan-600 dark:text-cyan-400 font-semibold">
+                    Selected: {day} at {time}
+                  </p>
+                )}
+                <div className="flex items-center gap-4 ml-auto">
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400" strokeWidth={2} />
+                    <span className="text-gray-600 dark:text-gray-400 font-medium">Available</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <XCircle className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" strokeWidth={2} />
+                    <span className="text-gray-600 dark:text-gray-400 font-medium">Booked</span>
+                  </div>
+                </div>
               </div>
             </div>
 

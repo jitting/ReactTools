@@ -12,7 +12,7 @@ import {
   signOut,
   signInAnonymously,
 } from "firebase/auth";
-// cfg
+
 let app, auth;
 let isDemoMode = false;
 
@@ -80,7 +80,7 @@ export default function App() {
   }, []);
 
   const handleLoginSuccess = async (email, password) => {
-    // Normalize email: trim and lowercase for consistency
+
     const normalizedEmail = email.trim().toLowerCase();
     const isAdminLogin = normalizedEmail === ADMIN_EMAIL && password === ADMIN_PASSWORD;
 

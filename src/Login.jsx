@@ -13,7 +13,6 @@ import {
 import ThemeToggle from "./ThemeToggle";
 import "./LoginStyle.css";
 
-// --- INTERNAL STYLES ---
 const CustomStyles = () => (
   <style>{`
     @keyframes gradient-shift {
@@ -62,13 +61,10 @@ const CustomStyles = () => (
   `}</style>
 );
 
-// --- VISUAL COMPONENT ---
 const ModernIllustration = () => (
   <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-900 dark:to-cyan-950">
-    {/* Animated gradient background */}
     <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 via-cyan-500 to-cyan-600 dark:from-cyan-800 dark:via-cyan-900 dark:to-black animate-gradient" />
 
-    {/* Floating bubbles */}
     <div
       className="absolute top-20 left-20 w-32 h-32 bg-white/10 rounded-full glass-effect animate-bubble"
       style={{ animationDelay: "0s" }}
@@ -86,14 +82,11 @@ const ModernIllustration = () => (
       style={{ animationDelay: "6s" }}
     />
 
-    {/* Center glass card with icon */}
     <div className="relative z-10 animate-float">
       <div className="glass-effect rounded-3xl p-12 shadow-2xl border border-white/10">
         <div className="relative">
-          {/* Glowing effect behind icon */}
           <div className="absolute inset-0 bg-white/20 blur-3xl rounded-full" />
 
-          {/* Main icon */}
           <div className="relative bg-white/20 backdrop-blur-xl rounded-2xl p-8 border border-white/20">
             <Droplets
               className="w-32 h-32 text-white drop-shadow-2xl"
@@ -103,7 +96,6 @@ const ModernIllustration = () => (
           </div>
         </div>
 
-        {/* Text content */}
         <div className="mt-8 text-center">
           <h3 className="text-4xl font-bold text-white mb-3 drop-shadow-lg">
             Wash-E
@@ -118,7 +110,6 @@ const ModernIllustration = () => (
       </div>
     </div>
 
-    {/* Decorative grid pattern overlay */}
     <div className="absolute inset-0 opacity-5">
       <div
         className="absolute inset-0"
@@ -132,7 +123,6 @@ const ModernIllustration = () => (
   </div>
 );
 
-// --- LOGIN COMPONENT ---
 export default function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -148,7 +138,6 @@ export default function Login({ onLoginSuccess }) {
     setIsLoading(true);
     setError("");
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) {
       setError("Please enter a valid email address");
@@ -177,7 +166,6 @@ export default function Login({ onLoginSuccess }) {
   };
 
   const handleResetSubmit = () => {
-    // Just show success message (no backend logic)
     setResetSuccess(true);
   };
 
@@ -191,22 +179,18 @@ export default function Login({ onLoginSuccess }) {
     <>
       <CustomStyles />
       <div className="min-h-screen bg-white dark:bg-black flex relative overflow-hidden">
-        {/* Animated background elements */}
         <div className="absolute inset-0 opacity-30 dark:opacity-20">
           <div className="absolute top-20 left-20 w-72 h-72 bg-gray-200 dark:bg-gray-900 rounded-full mix-blend-multiply filter blur-3xl animate-blob" />
           <div className="absolute top-40 right-20 w-72 h-72 bg-gray-300 dark:bg-gray-800 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000" />
           <div className="absolute -bottom-8 left-1/2 w-72 h-72 bg-gray-100 dark:bg-gray-900 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000" />
         </div>
 
-        {/* Theme Toggle - Top Right */}
         <div className="fixed top-6 right-6 z-50">
           <ThemeToggle />
         </div>
 
-        {/* Left Panel - Login Form - Takes full height */}
         <div className="w-full lg:w-1/2 flex items-center justify-center p-8 relative z-10">
           <div className="w-full max-w-md">
-            {/* Logo with glow effect */}
             <div className="mb-10">
               <div className="flex items-center gap-4 mb-8">
                 <div className="relative">
@@ -340,7 +324,6 @@ export default function Login({ onLoginSuccess }) {
               </button>
             </div>
 
-            {/* Footer */}
             <div className="mt-8 text-center">
               <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center justify-center gap-2">
                 <div className="w-2 h-2 bg-cyan-600 dark:bg-cyan-400 rounded-full animate-pulse" />
@@ -350,24 +333,19 @@ export default function Login({ onLoginSuccess }) {
           </div>
         </div>
 
-        {/* Right Panel - Modern Illustration - Takes full height */}
         <div className="hidden lg:flex lg:w-1/2 relative">
           <ModernIllustration />
         </div>
       </div>
 
-      {/* Forgot Password Modal */}
       {showForgotPassword && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-          {/* Backdrop */}
           <div
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={closeForgotPasswordModal}
           />
 
-          {/* Modal */}
           <div className="relative bg-white dark:bg-gray-950 rounded-3xl shadow-2xl max-w-md w-full border-2 border-gray-200 dark:border-gray-800 animate-in zoom-in-95 duration-200">
-            {/* Header */}
             <div className="relative bg-gradient-to-r from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 p-6 rounded-t-3xl">
               <div className="absolute inset-0 bg-white/10 backdrop-blur-sm rounded-t-3xl" />
               <div className="relative">
@@ -384,7 +362,6 @@ export default function Login({ onLoginSuccess }) {
               </button>
             </div>
 
-            {/* Content */}
             <div className="p-6">
               {!resetSuccess ? (
                 <>

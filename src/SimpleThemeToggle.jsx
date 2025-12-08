@@ -4,7 +4,6 @@ import { Moon, Sun } from "lucide-react";
 export default function SimpleThemeToggle() {
   const [isDark, setIsDark] = useState(false);
 
-  // Load theme from localStorage on mount
   useEffect(() => {
     console.log("Theme toggle mounted");
     const savedTheme = localStorage.getItem("wash-e-theme");
@@ -18,7 +17,6 @@ export default function SimpleThemeToggle() {
         console.log("Applied dark class from saved theme");
       }
     } else {
-      // Check system preference
       const prefersDark = window.matchMedia(
         "(prefers-color-scheme: dark)"
       ).matches;

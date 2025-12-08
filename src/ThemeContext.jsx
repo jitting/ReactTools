@@ -11,9 +11,8 @@ export const useTheme = () => {
 };
 
 export const ThemeProvider = ({ children }) => {
-  const [isDark, setIsDark] = useState(true); // Default to dark mode
+  const [isDark, setIsDark] = useState(true);
 
-  // Load theme from localStorage on mount
   useEffect(() => {
     const savedTheme = localStorage.getItem("wash-e-theme");
     if (savedTheme) {
@@ -25,13 +24,11 @@ export const ThemeProvider = ({ children }) => {
         document.documentElement.classList.remove("dark");
       }
     } else {
-      // Default to dark mode if no saved preference
       setIsDark(true);
       document.documentElement.classList.add("dark");
     }
   }, []);
 
-  // Apply theme class to document
   useEffect(() => {
     if (isDark) {
       document.documentElement.classList.add("dark");

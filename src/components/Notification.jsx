@@ -20,7 +20,6 @@ export default function Notification({ message, type = "success", onClose, onCon
       return {
         icon: AlertCircle,
         borderColor: "border-rose-500 dark:border-rose-400",
-        glowColor: "bg-rose-500",
         iconBg: "bg-gradient-to-br from-rose-500 to-rose-600 dark:from-rose-400 dark:to-rose-500 shadow-rose-500/30",
         titleColor: "text-rose-700 dark:text-rose-400",
         title: "Confirm Deletion"
@@ -30,9 +29,7 @@ export default function Notification({ message, type = "success", onClose, onCon
       return {
         icon: CheckCircle,
         borderColor: "border-cyan-500 dark:border-cyan-400",
-        glowColor: "bg-cyan-500",
         iconBg: "bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 shadow-cyan-500/30",
-        progressBg: "bg-gradient-to-r from-cyan-500 to-cyan-600",
         titleColor: "text-cyan-700 dark:text-cyan-400",
         title: "Success!"
       };
@@ -40,9 +37,7 @@ export default function Notification({ message, type = "success", onClose, onCon
     return {
       icon: XCircle,
       borderColor: "border-rose-500 dark:border-rose-400",
-      glowColor: "bg-rose-500",
       iconBg: "bg-gradient-to-br from-rose-500 to-rose-600 dark:from-rose-400 dark:to-rose-500 shadow-rose-500/30",
-      progressBg: "bg-gradient-to-r from-rose-500 to-rose-600",
       titleColor: "text-rose-700 dark:text-rose-400",
       title: "Booking Conflict"
     };
@@ -53,14 +48,9 @@ export default function Notification({ message, type = "success", onClose, onCon
 
   return (
     <div className="fixed top-6 right-6 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
-      <div className="relative group max-w-md">
-        {/* Glow effect */}
+      <div className="relative max-w-md">
         <div
-          className={`absolute inset-0 rounded-2xl blur-xl opacity-30 group-hover:opacity-50 transition-opacity ${config.glowColor}`}
-        />
-
-        <div
-          className={`relative backdrop-blur-xl bg-white/95 dark:bg-gray-950/95 rounded-2xl shadow-2xl border-2 p-5 ${isConfirm ? "pr-5" : "pr-12"} min-w-[320px] ${config.borderColor}`}
+          className={`backdrop-blur-xl bg-white/95 dark:bg-gray-950/95 rounded-2xl shadow-2xl border-2 p-5 ${isConfirm ? "pr-5" : "pr-12"} min-w-[320px] ${config.borderColor}`}
         >
           <div className="flex items-start gap-4">
             <div className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center shadow-lg ${config.iconBg}`}>
@@ -103,31 +93,8 @@ export default function Notification({ message, type = "success", onClose, onCon
               </button>
             </div>
           )}
-
-          {/* Progress bar */}
-          {duration && !isConfirm && (
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-200 dark:bg-gray-800 rounded-b-2xl overflow-hidden">
-              <div
-                className={`h-full rounded-b-2xl ${config.progressBg}`}
-                style={{
-                  animation: `shrink ${duration}ms linear forwards`,
-                }}
-              />
-            </div>
-          )}
         </div>
       </div>
-
-      <style>{`
-        @keyframes shrink {
-          from {
-            width: 100%;
-          }
-          to {
-            width: 0%;
-          }
-        }
-      `}</style>
     </div>
   );
 }
