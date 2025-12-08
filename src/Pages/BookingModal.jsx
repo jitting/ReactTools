@@ -1,7 +1,22 @@
 import React, { useState } from "react";
-import { X, Calendar, Check, Building2, Loader2, MessageSquare, Scale, Repeat, XCircle } from "lucide-react";
+import {
+  X,
+  Calendar,
+  Check,
+  Building2,
+  Loader2,
+  MessageSquare,
+  Scale,
+  Repeat,
+  XCircle,
+} from "lucide-react";
 
-export default function BookingModal({ isOpen, onClose, onSubmit, existingBookings = [] }) {
+export default function BookingModal({
+  isOpen,
+  onClose,
+  onSubmit,
+  existingBookings = [],
+}) {
   const [building, setBuilding] = useState("");
   const [day, setDay] = useState("");
   const [time, setTime] = useState("");
@@ -21,8 +36,6 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
     "Sunday",
   ];
   const times = [
-    "08:00 AM",
-    "09:00 AM",
     "10:00 AM",
     "11:00 AM",
     "12:00 PM",
@@ -33,32 +46,57 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
     "05:00 PM",
     "06:00 PM",
     "07:00 PM",
-    "08:00 PM",
   ];
 
   const isSlotAvailable = (selectedDay, selectedTime, selectedBuilding) => {
     if (!selectedBuilding) return false;
 
-    const timeValue = selectedTime.replace(/\s/g, '').toUpperCase();
+    const timeValue = selectedTime.replace(/\s/g, "").toUpperCase();
 
     if (selectedBuilding === "Building 36") {
       if (selectedDay === "Sunday") return false;
 
       if (selectedDay === "Saturday") {
-        return ["12:00PM", "01:00PM", "02:00PM", "03:00PM", "04:00PM"].includes(timeValue);
+        return ["12:00PM", "01:00PM", "02:00PM", "03:00PM", "04:00PM"].includes(
+          timeValue
+        );
       }
 
-      return ["10:00AM", "11:00AM", "12:00PM", "01:00PM", "02:00PM", "03:00PM", "04:00PM", "05:00PM", "06:00PM", "07:00PM"].includes(timeValue);
+      return [
+        "10:00AM",
+        "11:00AM",
+        "12:00PM",
+        "01:00PM",
+        "02:00PM",
+        "03:00PM",
+        "04:00PM",
+        "05:00PM",
+        "06:00PM",
+        "07:00PM",
+      ].includes(timeValue);
     }
 
     if (selectedBuilding === "Building 39") {
       if (selectedDay === "Saturday") return false;
 
       if (selectedDay === "Sunday") {
-        return ["12:00PM", "01:00PM", "02:00PM", "03:00PM", "04:00PM"].includes(timeValue);
+        return ["12:00PM", "01:00PM", "02:00PM", "03:00PM", "04:00PM"].includes(
+          timeValue
+        );
       }
 
-      return ["10:00AM", "11:00AM", "12:00PM", "01:00PM", "02:00PM", "03:00PM", "04:00PM", "05:00PM", "06:00PM", "07:00PM"].includes(timeValue);
+      return [
+        "10:00AM",
+        "11:00AM",
+        "12:00PM",
+        "01:00PM",
+        "02:00PM",
+        "03:00PM",
+        "04:00PM",
+        "05:00PM",
+        "06:00PM",
+        "07:00PM",
+      ].includes(timeValue);
     }
 
     return false;
@@ -120,13 +158,18 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
               <h2 className="text-3xl font-bold text-gray-800 dark:text-white tracking-tight">
                 New Booking
               </h2>
-              <p className="text-xs text-gray-600 dark:text-gray-400 font-medium mt-1">Create a laundry booking</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400 font-medium mt-1">
+                Create a laundry booking
+              </p>
             </div>
             <button
               onClick={onClose}
               className="p-2.5 hover:bg-gray-100 dark:hover:bg-gray-900 rounded-xl transition-all hover:scale-110 hover:rotate-90 duration-200"
             >
-              <X className="w-5 h-5 text-gray-500 dark:text-gray-400" strokeWidth={2.5} />
+              <X
+                className="w-5 h-5 text-gray-500 dark:text-gray-400"
+                strokeWidth={2.5}
+              />
             </button>
           </div>
 
@@ -134,7 +177,10 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
             <div className="group/field">
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 <div className="p-1 bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 rounded-lg shadow-sm">
-                  <Building2 className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
+                  <Building2
+                    className="w-3.5 h-3.5 text-white"
+                    strokeWidth={2.5}
+                  />
                 </div>
                 Building
               </label>
@@ -158,7 +204,10 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
             <div>
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
                 <div className="p-1 bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 rounded-lg shadow-sm">
-                  <Calendar className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
+                  <Calendar
+                    className="w-3.5 h-3.5 text-white"
+                    strokeWidth={2.5}
+                  />
                 </div>
                 Select Day & Time
               </label>
@@ -166,14 +215,21 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
                 <div className="grid grid-cols-8 gap-px bg-gray-200 dark:bg-gray-800">
                   <div className="bg-gray-100 dark:bg-gray-900 p-2"></div>
                   {days.map((d) => (
-                    <div key={d} className="bg-gray-100 dark:bg-gray-900 p-2 text-center">
-                      <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{d.slice(0, 3)}</span>
+                    <div
+                      key={d}
+                      className="bg-gray-100 dark:bg-gray-900 p-2 text-center"
+                    >
+                      <span className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                        {d.slice(0, 3)}
+                      </span>
                     </div>
                   ))}
                   {times.map((t) => (
                     <React.Fragment key={t}>
                       <div className="bg-gray-100 dark:bg-gray-900 p-2 flex items-center justify-center">
-                        <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">{t}</span>
+                        <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">
+                          {t}
+                        </span>
                       </div>
                       {days.map((d) => {
                         const isAvailable = isSlotAvailable(d, t, building);
@@ -202,11 +258,20 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
                             }`}
                           >
                             {!isAvailable ? (
-                              <X className="w-4 h-4 mx-auto text-gray-400 dark:text-gray-600" strokeWidth={2} />
+                              <X
+                                className="w-4 h-4 mx-auto text-gray-400 dark:text-gray-600"
+                                strokeWidth={2}
+                              />
                             ) : isBooked ? (
-                              <XCircle className="w-4 h-4 mx-auto text-rose-500 dark:text-rose-400" strokeWidth={2} />
+                              <XCircle
+                                className="w-4 h-4 mx-auto text-rose-500 dark:text-rose-400"
+                                strokeWidth={2}
+                              />
                             ) : (
-                              <Check className="w-4 h-4 mx-auto" strokeWidth={2.5} />
+                              <Check
+                                className="w-4 h-4 mx-auto"
+                                strokeWidth={2.5}
+                              />
                             )}
                           </button>
                         );
@@ -223,16 +288,31 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
                 )}
                 <div className="flex items-center gap-4 ml-auto">
                   <div className="flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-green-500 dark:text-green-400" strokeWidth={2.5} />
-                    <span className="text-gray-600 dark:text-gray-400 font-medium">Available</span>
+                    <Check
+                      className="w-3.5 h-3.5 text-green-500 dark:text-green-400"
+                      strokeWidth={2.5}
+                    />
+                    <span className="text-gray-600 dark:text-gray-400 font-medium">
+                      Available
+                    </span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <XCircle className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" strokeWidth={2} />
-                    <span className="text-gray-600 dark:text-gray-400 font-medium">Booked</span>
+                    <XCircle
+                      className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400"
+                      strokeWidth={2}
+                    />
+                    <span className="text-gray-600 dark:text-gray-400 font-medium">
+                      Booked
+                    </span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <X className="w-3.5 h-3.5 text-gray-400 dark:text-gray-600" strokeWidth={2} />
-                    <span className="text-gray-600 dark:text-gray-400 font-medium">Closed</span>
+                    <X
+                      className="w-3.5 h-3.5 text-gray-400 dark:text-gray-600"
+                      strokeWidth={2}
+                    />
+                    <span className="text-gray-600 dark:text-gray-400 font-medium">
+                      Closed
+                    </span>
                   </div>
                 </div>
               </div>
@@ -267,7 +347,10 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
             <div className="group/field">
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 <div className="p-1 bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 rounded-lg shadow-sm">
-                  <Repeat className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
+                  <Repeat
+                    className="w-3.5 h-3.5 text-white"
+                    strokeWidth={2.5}
+                  />
                 </div>
                 Number of Machines <span className="text-rose-500">*</span>
               </label>
@@ -291,7 +374,10 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
             <div className="group/field">
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 <div className="p-1 bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 rounded-lg shadow-sm">
-                  <MessageSquare className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
+                  <MessageSquare
+                    className="w-3.5 h-3.5 text-white"
+                    strokeWidth={2.5}
+                  />
                 </div>
                 Additional Notes (Optional)
               </label>
