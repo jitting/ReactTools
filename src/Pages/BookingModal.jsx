@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, Calendar, Clock, Building2, Loader2, MessageSquare, Scale, Repeat, XCircle } from "lucide-react";
+import { X, Calendar, Check, Building2, Loader2, MessageSquare, Scale, Repeat, XCircle } from "lucide-react";
 
 export default function BookingModal({ isOpen, onClose, onSubmit, existingBookings = [] }) {
   const [building, setBuilding] = useState("");
@@ -35,6 +35,34 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
     "07:00 PM",
     "08:00 PM",
   ];
+
+  const isSlotAvailable = (selectedDay, selectedTime, selectedBuilding) => {
+    if (!selectedBuilding) return false;
+
+    const timeValue = selectedTime.replace(/\s/g, '').toUpperCase();
+
+    if (selectedBuilding === "Building 36") {
+      if (selectedDay === "Sunday") return false;
+
+      if (selectedDay === "Saturday") {
+        return ["12:00PM", "01:00PM", "02:00PM", "03:00PM", "04:00PM"].includes(timeValue);
+      }
+
+      return ["10:00AM", "11:00AM", "12:00PM", "01:00PM", "02:00PM", "03:00PM", "04:00PM", "05:00PM", "06:00PM", "07:00PM"].includes(timeValue);
+    }
+
+    if (selectedBuilding === "Building 39") {
+      if (selectedDay === "Saturday") return false;
+
+      if (selectedDay === "Sunday") {
+        return ["12:00PM", "01:00PM", "02:00PM", "03:00PM", "04:00PM"].includes(timeValue);
+      }
+
+      return ["10:00AM", "11:00AM", "12:00PM", "01:00PM", "02:00PM", "03:00PM", "04:00PM", "05:00PM", "06:00PM", "07:00PM"].includes(timeValue);
+    }
+
+    return false;
+  };
 
   const isSlotBooked = (selectedDay, selectedTime, selectedBuilding) => {
     if (!selectedBuilding) return false;
@@ -148,30 +176,37 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
                         <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">{t}</span>
                       </div>
                       {days.map((d) => {
+                        const isAvailable = isSlotAvailable(d, t, building);
                         const isBooked = isSlotBooked(d, t, building);
+                        const isDisabled = !isAvailable || isBooked;
+
                         return (
                           <button
                             key={`${d}-${t}`}
                             type="button"
                             onClick={() => {
-                              if (!isBooked) {
+                              if (isAvailable && !isBooked) {
                                 setDay(d);
                                 setTime(t);
                               }
                             }}
-                            disabled={isBooked}
+                            disabled={isDisabled}
                             className={`p-2 transition-all ${
-                              isBooked
+                              !isAvailable
+                                ? "bg-gray-100 dark:bg-gray-900 cursor-not-allowed opacity-40"
+                                : isBooked
                                 ? "bg-rose-100 dark:bg-rose-900/20 cursor-not-allowed opacity-60"
                                 : day === d && time === t
                                 ? "bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 text-white font-bold hover:scale-105"
                                 : "bg-white dark:bg-gray-950 hover:bg-cyan-50 dark:hover:bg-cyan-900/20 text-gray-700 dark:text-gray-300 hover:scale-105"
                             }`}
                           >
-                            {isBooked ? (
+                            {!isAvailable ? (
+                              <X className="w-4 h-4 mx-auto text-gray-400 dark:text-gray-600" strokeWidth={2} />
+                            ) : isBooked ? (
                               <XCircle className="w-4 h-4 mx-auto text-rose-500 dark:text-rose-400" strokeWidth={2} />
                             ) : (
-                              <Clock className="w-4 h-4 mx-auto" strokeWidth={2} />
+                              <Check className="w-4 h-4 mx-auto" strokeWidth={2.5} />
                             )}
                           </button>
                         );
@@ -188,12 +223,16 @@ export default function BookingModal({ isOpen, onClose, onSubmit, existingBookin
                 )}
                 <div className="flex items-center gap-4 ml-auto">
                   <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400" strokeWidth={2} />
+                    <Check className="w-3.5 h-3.5 text-green-500 dark:text-green-400" strokeWidth={2.5} />
                     <span className="text-gray-600 dark:text-gray-400 font-medium">Available</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <XCircle className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" strokeWidth={2} />
                     <span className="text-gray-600 dark:text-gray-400 font-medium">Booked</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <X className="w-3.5 h-3.5 text-gray-400 dark:text-gray-600" strokeWidth={2} />
+                    <span className="text-gray-600 dark:text-gray-400 font-medium">Closed</span>
                   </div>
                 </div>
               </div>

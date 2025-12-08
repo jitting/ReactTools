@@ -84,6 +84,15 @@ export default function Home({ user, onLogout }) {
   }, [bookings, user.email]);
 
   const handleCreateBooking = async (booking) => {
+    if (bookings.length >= 3) {
+      setNotification({
+        type: "error",
+        message: "You have reached the maximum limit of 3 bookings. Please delete an existing booking to create a new one.",
+      });
+      setIsModalOpen(false);
+      return;
+    }
+
     const isDuplicate = bookings.some(
       (b) =>
         b.building === booking.building &&
